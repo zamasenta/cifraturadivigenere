@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cifrario di Vigenère — Cifratura, Decifratura e Tabula Recta Interattiva</title>
+  <meta name="description" content="Strumento interattivo per cifrare e decifrare messaggi con il cifrario di Vigenère utilizzando una chiave segreta e la Tabula Recta interattiva." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="site-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span>V</span>
+        </div>
+        <div class="brand-copy">
+          <h1>Cifrario di Vigenère</h1>
+          <p>Cifratura polialfabetica con chiave e <em>Tabula Recta</em> interattiva</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="loadExampleBtn" class="btn btn-ghost" title="Carica un messaggio di esempio">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span>Esempio</span>
+        </button>
+        <button type="button" id="themeToggleBtn" class="btn btn-ghost" aria-label="Cambia tema chiaro/scuro" title="Cambia tema">
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span id="themeToggleLabel">Tema scuro</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- Control & Cipher Workspace -->
+      <section class="card cipher-workspace" aria-labelledby="workspaceHeading">
+        <div class="workspace-top">
+          <div class="mode-switch" role="tablist" aria-label="Modalità operazione">
+            <button
+              type="button"
+              id="modeEncryptBtn"
+              class="mode-btn is-active"
+              role="tab"
+              aria-selected="true"
+              data-mode="encrypt"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              Cifra
+            </button>
+            <button
+              type="button"
+              id="modeDecryptBtn"
+              class="mode-btn"
+              role="tab"
+              aria-selected="false"
+              data-mode="decrypt"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+              Decifra
+            </button>
+          </div>
+
+          <h2 id="workspaceHeading" class="sr-only">Area di cifratura e decifratura</h2>
+
+          <div class="key-bar">
+            <label for="keyInput" class="field-label">Chiave segreta</label>
+            <div class="key-input-group">
+              <input
+                type="text"
+                id="keyInput"
+                class="text-input key-input"
+                placeholder="Es. SEGRETO"
+                autocomplete="off"
+                spellcheck="false"
+                value="VERME"
+              />
+              <button type="button" id="randomKeyBtn" class="btn btn-secondary" title="Genera chiave casuale">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+                Casuale
+              </button>
+            </div>
+            <div class="key-meta" id="keyMeta" aria-live="polite">
+              <span class="badge badge-neutral" id="normalizedKeyBadge">Chiave attiva: VERME (5)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Options bar -->
+        <div class="options-bar">
+          <div class="option-group">
+            <label for="alphabetSelect" class="option-label">Alfabeto:</label>
+            <select id="alphabetSelect" class="select-input">
+              <option value="26" selected>Internazionale (26 lettere: A–Z)</option>
+              <option value="21">Italiano classico (21 lettere: senza J, K, W, X, Y)</option>
+            </select>
+          </div>
+
+          <label class="checkbox-pill">
+            <input type="checkbox" id="preserveNonAlpha" checked />
+            <span>Mantieni spazi e punteggiatura</span>
+          </label>
+
+          <label class="checkbox-pill">
+            <input type="checkbox" id="preserveCase" />
+            <span>Mantieni maiuscole/minuscole</span>
+          </label>
+
+          <label class="checkbox-pill" id="groupFiveWrap" hidden>
+            <input type="checkbox" id="groupByFive" checked />
+            <span>Gruppi da 5 lettere</span>
+          </label>
+        </div>
+
+        <!-- Text I/O Grid -->
+        <div class="io-grid">
+          <div class="io-panel">
+            <div class="panel-header">
+              <label for="messageInput" id="inputLabel" class="panel-title">Messaggio in chiaro</label>
+              <div class="panel-actions">
+                <span class="char-counter" id="inputStats">0 lettere cifrabili</span>
+                <button type="button" id="clearBtn" class="btn btn-xs btn-ghost">Pulisci</button>
+              </div>
+            </div>
+            <textarea
+              id="messageInput"
+              class="io-textarea"
+              rows="5"
+              placeholder="Scrivi qui il testo da cifrare..."
+              spellcheck="false"
+            >INCONTRIAMOCI AL TRAMONTO</textarea>
+          </div>
+
+          <div class="io-swap-col">
+            <button
+              type="button"
+              id="swapBtn"
+              class="swap-btn"
+              title="Usa il risultato come nuovo input e inverti Cifra/Decifra"
+              aria-label="Inverti input e output e cambia modalità"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            </button>
+          </div>
+
+          <div class="io-panel io-panel-output">
+            <div class="panel-header">
+              <label for="messageOutput" id="outputLabel" class="panel-title">Messaggio cifrato</label>
+              <div class="panel-actions">
+                <button type="button" id="copyBtn" class="btn btn-xs btn-primary">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <span id="copyBtnLabel">Copia</span>
+                </button>
+                <button type="button" id="downloadBtn" class="btn btn-xs btn-secondary" title="Scarica il risultato come file di testo">
+                  .TXT
+                </button>
+              </div>
+            </div>
+            <textarea
+              id="messageOutput"
+              class="io-textarea io-output"
+              rows="5"
+              readonly
+              placeholder="Il risultato apparirà qui in tempo reale..."
+            ></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step-by-step Key Alignment Strip -->
+      <section class="card alignment-section" aria-labelledby="alignmentHeading">
+        <div class="section-header">
+          <div>
+            <h2 id="alignmentHeading">Allineamento chiave e calcolo passo-passo</h2>
+            <p class="section-subtitle">Clicca o seleziona una lettera per evidenziare il passaggio esatto nella Tabella di Vigenère.</p>
+          </div>
+          <div class="playback-controls">
+            <button type="button" id="prevStepBtn" class="btn btn-xs btn-secondary" title="Passo precedente" aria-label="Passo precedente">◀</button>
+            <button type="button" id="playPauseBtn" class="btn btn-xs btn-primary">
+              <span id="playPauseIcon" aria-hidden="true">▶</span>
+              <span id="playPauseLabel">Anima</span>
+            </button>
+            <button type="button" id="nextStepBtn" class="btn btn-xs btn-secondary" title="Passo successivo" aria-label="Passo successivo">▶</button>
+            <span class="step-indicator" id="stepCounter">Passo 1 / 1</span>
+          </div>
+        </div>
+
+        <div class="formula-banner" id="formulaBanner" aria-live="polite">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="alignment-legend" aria-hidden="true">
+          <span class="legend-item"><i class="dot dot-plain" id="legendInputDot"></i><span id="legendInputText">Chiaro (Colonna)</span></span>
+          <span class="legend-item"><i class="dot dot-key"></i>Chiave (Riga)</span>
+          <span class="legend-item"><i class="dot dot-cipher" id="legendOutputDot"></i><span id="legendOutputText">Cifrato (Intersezione)</span></span>
+        </div>
+
+        <div class="tiles-scroller" id="alignmentStrip" role="list" aria-label="Allineamento carattere per carattere">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- Interactive Vigenère Table (Tabula Recta / Tabella Inversa) -->
+      <section class="card table-section" id="tableSection" aria-labelledby="tableHeading">
+        <div class="section-header table-header">
+          <div>
+            <div class="table-title-row">
+              <h2 id="tableHeading">Tabella di Vigenère — Cifratura (<em>Tabula Recta</em>)</h2>
+              <span class="table-mode-badge" id="tableModeBadge">C = (P + K) mod 26</span>
+            </div>
+            <p class="section-subtitle" id="tableInstruction">
+              Cerca la lettera della <strong>Chiave</strong> lungo la prima colonna (riga) e la lettera del <strong>Messaggio in chiaro</strong> lungo l'intestazione in alto (colonna): l'incrocio è la lettera cifrata.
+            </p>
+          </div>
+
+          <div class="inspector-pill" id="tableInspector" aria-live="polite">
+            <span class="inspector-chip chip-key">Riga (Chiave): <strong id="inspKey">—</strong></span>
+            <span class="inspector-arrow" aria-hidden="true">×</span>
+            <span class="inspector-chip chip-plain" id="inspColChip"><span id="inspColLabel">Colonna (Chiaro)</span>: <strong id="inspCol">—</strong></span>
+            <span class="inspector-arrow" aria-hidden="true">→</span>
+            <span class="inspector-chip chip-cipher" id="inspResChip"><span id="inspResLabel">Cella (Cifrato)</span>: <strong id="inspRes">—</strong></span>
+          </div>
+        </div>
+
+        <div class="table-viewport" id="tableViewport">
+          <table class="vigenere-table" id="vigenereTable" aria-label="Tabella di Vigenère interattiva">
+            <!-- Generated dynamically by script.js -->
+          </table>
+        </div>
+
+        <div class="table-footer">
+          <span>Suggerimento: passa il mouse o clicca su qualsiasi cella della tabella per ispezionare l'incrocio tra riga e colonna.</span>
+          <button type="button" id="resetHighlightBtn" class="btn btn-xs btn-ghost">Torna al passo selezionato</button>
+        </div>
+      </section>
+
+      <!-- Concise Educational Guide -->
+      <section class="card guide-section" aria-labelledby="guideHeading">
+        <details>
+          <summary id="guideHeading">Come funziona il Cifrario di Vigenère?</summary>
+          <div class="guide-grid">
+            <div class="guide-block">
+              <h3>1. Ripetizione della chiave</h3>
+              <p>La parola chiave viene ripetuta tante volte quante servono per coprire tutte le lettere cifrabili del messaggio. Le lettere accentate italiane (es. <code>à, è, é, ì, ò, ù</code>) vengono convertite automaticamente nella vocale base.</p>
+            </div>
+            <div class="guide-block">
+              <h3>2. Cifratura con la Tabula Recta</h3>
+              <p>Per ogni lettera, scegli la <strong>riga</strong> corrispondente alla lettera della chiave e la <strong>colonna</strong> corrispondente alla lettera del testo in chiaro. La lettera all'incrocio è il carattere cifrato: <code>C = (P + K) mod N</code>.</p>
+            </div>
+            <div class="guide-block">
+              <h3>3. Decifratura (Tabella Inversa)</h3>
+              <p>Selezionando <strong>Decifra</strong>, la tabella si trasforma nella matrice inversa: scegli la <strong>riga</strong> della chiave e la <strong>colonna</strong> della lettera cifrata per leggere direttamente all'incrocio il carattere originale: <code>P = (C − K + N) mod N</code>.</p>
+            </div>
+          </div>
+        </details>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>Cifrario di Vigenère · Tabula Recta interattiva · Elaborazione interamente locale nel browser</p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
